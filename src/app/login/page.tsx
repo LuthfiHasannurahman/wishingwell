@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { GoogleAuthProvider, signInWithRedirect, getRedirectResult } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useAuth } from '@/app/auth';
 import { Button } from '@/components/ui/button';
@@ -15,40 +15,30 @@ export default function LoginPage() {
   const [isSigningIn, setIsSigningIn] = useState(false);
 
   useEffect(() => {
-    if (!loading) {
-      if (user) {
-        router.push('/');
-      } else {
-        // Check for redirect result after authentication
-        getRedirectResult(auth)
-          .then((result) => {
-            if (result) {
-              // This gives you a Google Access Token. You can use it to access the Google API.
-              // const credential = GoogleAuthProvider.credentialFromResult(result);
-              // const token = credential?.accessToken;
-              // The signed-in user info.
-              // const user = result.user;
-              router.push('/');
-            }
-          })
-          .catch((error) => {
-            // Handle Errors here.
-            console.error(error);
-          })
-          .finally(() => {
-            setIsSigningIn(false);
-          });
-      }
+    if (!loading && user) {
+      router.push('/');
     }
   }, [user, loading, router]);
 
   const handleSignIn = async () => {
     setIsSigningIn(true);
     const provider = new GoogleAuthProvider();
-    await signInWithRedirect(auth, provider);
+    try {
+      const result = await signInWithPopup(auth, provider);
+      // The signed-in user info.
+      // const user = result.user;
+      // This gives you a Google Access Token. You can use it to access the Google API.
+      // const credential = GoogleAuthProvider.credentialFromResult(result);
+      // const token = credential?.accessToken;
+      router.push('/');
+    } catch (error) {
+      // Handle Errors here.
+      console.error(error);
+      setIsSigningIn(false);
+    }
   };
 
-  if (loading || user || isSigningIn) {
+  if (loading || user) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
