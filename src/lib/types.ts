@@ -7,6 +7,7 @@ export interface WishlistItem {
   itemName: string;
   estimatedPrice: number;
   category: string;
+  priorityLevel: PriorityLevel;
   description: string;
   status: Status;
   createdAt: any;

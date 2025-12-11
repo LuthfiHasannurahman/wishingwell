@@ -3,8 +3,8 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { ArrowUpDown, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge as BadgeComponent } from '@/components/ui/badge';
-import { WishlistItem, Status } from '@/lib/types';
+import { Badge } from '@/components/ui/badge';
+import { WishlistItem, Status, PriorityLevel } from '@/lib/types';
 import { RowActions } from './data-table-row-actions';
 import {
   Tooltip,
@@ -14,9 +14,15 @@ import {
 } from "@/components/ui/tooltip"
 
 const statusColors: Record<Status, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-  'Pending': 'default',
-  'Purchased': 'secondary',
+  'Pending': 'secondary',
+  'Purchased': 'default',
   'On Hold': 'outline',
+};
+
+const priorityColors: Record<PriorityLevel, 'destructive' | 'default' | 'secondary'> = {
+  'High': 'destructive',
+  'Medium': 'default',
+  'Low': 'secondary',
 };
 
 export const getColumns = (onEdit: (item: WishlistItem) => void): ColumnDef<WishlistItem>[] => [
@@ -61,7 +67,23 @@ export const getColumns = (onEdit: (item: WishlistItem) => void): ColumnDef<Wish
   {
     accessorKey: 'category',
     header: 'Category',
-    cell: ({ row }) => <BadgeComponent variant="outline">{row.getValue('category')}</BadgeComponent>
+    cell: ({ row }) => <Badge variant="outline">{row.getValue('category')}</Badge>
+  },
+  {
+    accessorKey: 'priorityLevel',
+    header: 'Priority',
+    cell: ({ row }) => {
+      const priority = row.getValue('priorityLevel') as PriorityLevel;
+      return <Badge variant={priorityColors[priority]}>{priority}</Badge>;
+    },
+  },
+  {
+    accessorKey: 'status',
+    header: 'Status',
+    cell: ({ row }) => {
+      const status = row.getValue('status') as Status;
+      return <Badge variant={statusColors[status]}>{status}</Badge>;
+    },
   },
   {
     accessorKey: 'description',
@@ -84,14 +106,6 @@ export const getColumns = (onEdit: (item: WishlistItem) => void): ColumnDef<Wish
         </TooltipProvider>
       )
     }
-  },
-  {
-    accessorKey: 'status',
-    header: 'Status',
-    cell: ({ row }) => {
-      const status = row.getValue('status') as Status;
-      return <BadgeComponent variant={statusColors[status]}>{status}</BadgeComponent>;
-    },
   },
   {
     id: 'actions',

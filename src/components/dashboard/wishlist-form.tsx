@@ -11,7 +11,7 @@ import {
 } from '@/lib/actions';
 import { useAuth } from '@/app/auth';
 import { useToast } from '@/hooks/use-toast';
-import { WishlistItem, Status } from '@/lib/types';
+import { WishlistItem, Status, PriorityLevel } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -43,6 +43,7 @@ const formSchema = z.object({
   itemName: z.string().min(2, 'Item name must be at least 2 characters.'),
   estimatedPrice: z.coerce.number().min(0, 'Price must be a positive number.'),
   category: z.string().min(2, 'Category is required.'),
+  priorityLevel: z.enum(['High', 'Medium', 'Low']),
   description: z.string().optional(),
   status: z.enum(['Pending', 'Purchased', 'On Hold']),
 });
@@ -66,6 +67,7 @@ export function WishlistForm({ isOpen, onOpenChange, item }: WishlistFormProps) 
       itemName: '',
       estimatedPrice: 0,
       category: '',
+      priorityLevel: 'Medium',
       description: '',
       status: 'Pending',
     },
@@ -77,6 +79,7 @@ export function WishlistForm({ isOpen, onOpenChange, item }: WishlistFormProps) 
         itemName: item.itemName,
         estimatedPrice: item.estimatedPrice,
         category: item.category,
+        priorityLevel: item.priorityLevel,
         description: item.description || '',
         status: item.status,
       });
@@ -85,6 +88,7 @@ export function WishlistForm({ isOpen, onOpenChange, item }: WishlistFormProps) 
         itemName: '',
         estimatedPrice: 0,
         category: '',
+        priorityLevel: 'Medium',
         description: '',
         status: 'Pending',
       });
@@ -123,7 +127,7 @@ export function WishlistForm({ isOpen, onOpenChange, item }: WishlistFormProps) 
   
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{item ? 'Edit Item' : 'Add New Item'}</DialogTitle>
           <DialogDescription>
@@ -174,22 +178,31 @@ export function WishlistForm({ isOpen, onOpenChange, item }: WishlistFormProps) 
               />
               <FormField
                 control={form.control}
-                name="description"
+                name="priorityLevel"
                 render={({ field }) => (
-                  <FormItem className="col-span-2">
-                    <FormLabel>Description</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Any specific details..." {...field} />
-                    </FormControl>
+                  <FormItem>
+                    <FormLabel>Priority</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select priority" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="High">High</SelectItem>
+                        <SelectItem value="Medium">Medium</SelectItem>
+                        <SelectItem value="Low">Low</SelectItem>
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <FormField
+                <FormField
                 control={form.control}
                 name="status"
                 render={({ field }) => (
-                  <FormItem className="col-span-2">
+                  <FormItem>
                     <FormLabel>Status</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
@@ -203,6 +216,19 @@ export function WishlistForm({ isOpen, onOpenChange, item }: WishlistFormProps) 
                         <SelectItem value="On Hold">On Hold</SelectItem>
                       </SelectContent>
                     </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem className="col-span-2">
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Any specific details..." {...field} />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
