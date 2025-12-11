@@ -77,7 +77,7 @@ export function WishlistForm({ isOpen, onOpenChange, item }: WishlistFormProps) 
         itemName: item.itemName,
         estimatedPrice: item.estimatedPrice,
         category: item.category,
-        description: item.description,
+        description: item.description || '',
         status: item.status,
       });
     } else {
@@ -110,7 +110,7 @@ export function WishlistForm({ isOpen, onOpenChange, item }: WishlistFormProps) 
         toast({ title: 'Success', description: 'Wishlist item updated.' });
       } else {
         // Add new item
-        await addWishlistItemAction(values as any, user.uid);
+        await addWishlistItemAction(values, user.uid);
         toast({ title: 'Success', description: 'Wishlist item added.' });
       }
       handleClose();

@@ -5,12 +5,12 @@ import { collection, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, getDoc 
 import { db } from '@/lib/firebase';
 import type { WishlistItem } from '@/lib/types';
 
-export async function addWishlistItemAction(itemData: Omit<WishlistItem, 'id' | 'userId' | 'createdAt'>, userId: string) {
+export async function addWishlistItemAction(itemData: Omit<WishlistItem, 'id' | 'createdAt'>, userId: string) {
   if (!userId) {
     throw new Error('User is not authenticated.');
   }
   
-  await addDoc(collection(db, 'wishlist'), {
+  await addDoc(collection(db, 'users', userId, 'wishlistItems'), {
     ...itemData,
     userId: userId,
     createdAt: serverTimestamp(),
@@ -24,7 +24,7 @@ export async function updateWishlistItemAction(itemId: string, itemData: Partial
     throw new Error('User is not authenticated.');
   }
 
-  const docRef = doc(db, 'wishlist', itemId);
+  const docRef = doc(db, 'users', userId, 'wishlistItems', itemId);
   const docSnap = await getDoc(docRef);
 
   if (!docSnap.exists() || docSnap.data().userId !== userId) {
@@ -41,7 +41,7 @@ export async function deleteWishlistItemAction(itemId: string, userId: string) {
     throw new Error('User is not authenticated.');
   }
   
-  const docRef = doc(db, 'wishlist', itemId);
+  const docRef = doc(db, 'users', userId, 'wishlistItems', itemId);
   const docSnap = await getDoc(docRef);
 
   if (!docSnap.exists() || docSnap.data().userId !== userId) {

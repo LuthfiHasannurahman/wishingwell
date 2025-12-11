@@ -29,7 +29,7 @@ export default function DashboardPage() {
   useEffect(() => {
     if (user) {
       setIsLoadingItems(true);
-      const q = query(collection(db, 'wishlist'), where('userId', '==', user.uid));
+      const q = query(collection(db, 'users', user.uid, 'wishlistItems'));
       const unsubscribe = onSnapshot(q, (querySnapshot) => {
         const items: WishlistItem[] = [];
         querySnapshot.forEach((doc) => {
