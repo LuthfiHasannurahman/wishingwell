@@ -4,16 +4,14 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Loader2, Sparkles } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import {
   addWishlistItemAction,
   updateWishlistItemAction,
-  getAIPriority,
-  getAIDescription,
 } from '@/lib/actions';
 import { useAuth } from '@/app/auth';
 import { useToast } from '@/hooks/use-toast';
-import { WishlistItem, PriorityLevel, Status } from '@/lib/types';
+import { WishlistItem, Status } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -40,8 +38,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Badge } from '../ui/badge';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 
 const formSchema = z.object({
   itemName: z.string().min(2, 'Item name must be at least 2 characters.'),
@@ -49,8 +45,6 @@ const formSchema = z.object({
   category: z.string().min(2, 'Category is required.'),
   description: z.string().optional(),
   status: z.enum(['Pending', 'Purchased', 'On Hold']),
-  priorityLevel: z.enum(['High', 'Medium', 'Low']).nullable(),
-  aiReason: z.string().nullable(),
 });
 
 type WishlistFormValues = z.infer<typeof formSchema>;
@@ -65,8 +59,6 @@ export function WishlistForm({ isOpen, onOpenChange, item }: WishlistFormProps) 
   const { user } = useAuth();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isAiLoading, setIsAiLoading] = useState(false);
-  const [isAiDescriptionLoading, setIsAiDescriptionLoading] = useState(false);
 
   const form = useForm<WishlistFormValues>({
     resolver: zodResolver(formSchema),
@@ -76,8 +68,6 @@ export function WishlistForm({ isOpen, onOpenChange, item }: WishlistFormProps) 
       category: '',
       description: '',
       status: 'Pending',
-      priorityLevel: null,
-      aiReason: null,
     },
   });
 
@@ -89,8 +79,6 @@ export function WishlistForm({ isOpen, onOpenChange, item }: WishlistFormProps) 
         category: item.category,
         description: item.description,
         status: item.status,
-        priorityLevel: item.priorityLevel,
-        aiReason: item.aiReason,
       });
     } else {
       form.reset({
@@ -99,8 +87,6 @@ export function WishlistForm({ isOpen, onOpenChange, item }: WishlistFormProps) 
         category: '',
         description: '',
         status: 'Pending',
-        priorityLevel: null,
-        aiReason: null,
       });
     }
   }, [item, form, isOpen]);
@@ -108,65 +94,6 @@ export function WishlistForm({ isOpen, onOpenChange, item }: WishlistFormProps) 
   const handleClose = () => {
     if (isSubmitting) return;
     onOpenChange(false);
-  };
-
-  const handleAiPrioritize = async () => {
-    const { itemName, category, description } = form.getValues();
-    if (!itemName || !category) {
-      toast({
-        title: 'Missing information',
-        description: 'Please provide an item name and category for AI prioritization.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    setIsAiLoading(true);
-    try {
-      const result = await getAIPriority({ itemName, category, description: description || '' });
-      form.setValue('priorityLevel', result.priorityLevel);
-      form.setValue('aiReason', result.reason);
-      toast({
-        title: 'AI Suggestion Applied!',
-        description: `Priority set to ${result.priorityLevel}.`,
-      });
-    } catch (error) {
-      toast({
-        title: 'AI Error',
-        description: 'Could not get AI suggestion.',
-        variant: 'destructive',
-      });
-    } finally {
-      setIsAiLoading(false);
-    }
-  };
-
-  const handleAiDescription = async () => {
-    const { itemName, category } = form.getValues();
-    if (!itemName || !category) {
-      toast({
-        title: 'Missing information',
-        description: 'Please provide an item name and category to generate a description.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    setIsAiDescriptionLoading(true);
-    try {
-      const result = await getAIDescription({ itemName, category });
-      form.setValue('description', result.description);
-      toast({
-        title: 'AI Description Generated!',
-        description: 'The description has been filled in for you.',
-      });
-    } catch (error) {
-      toast({
-        title: 'AI Error',
-        description: 'Could not generate AI description.',
-        variant: 'destructive',
-      });
-    } finally {
-      setIsAiDescriptionLoading(false);
-    }
   };
 
   const onSubmit = async (values: WishlistFormValues) => {
@@ -193,9 +120,6 @@ export function WishlistForm({ isOpen, onOpenChange, item }: WishlistFormProps) 
       setIsSubmitting(false);
     }
   };
-
-  const priorityLevel = form.watch('priorityLevel');
-  const aiReason = form.watch('aiReason');
   
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
@@ -253,20 +177,7 @@ export function WishlistForm({ isOpen, onOpenChange, item }: WishlistFormProps) 
                 name="description"
                 render={({ field }) => (
                   <FormItem className="col-span-2">
-                    <div className="flex items-center justify-between mb-2">
-                      <FormLabel>Description</FormLabel>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={handleAiDescription}
-                        disabled={isAiDescriptionLoading}
-                        className="h-7 px-2 text-xs"
-                      >
-                        {isAiDescriptionLoading ? <Loader2 className="mr-1.5 h-3 w-3 animate-spin" /> : <Sparkles className="mr-1.5 h-3 w-3" />}
-                        Generate
-                      </Button>
-                    </div>
+                    <FormLabel>Description</FormLabel>
                     <FormControl>
                       <Textarea placeholder="Any specific details..." {...field} />
                     </FormControl>
@@ -296,30 +207,6 @@ export function WishlistForm({ isOpen, onOpenChange, item }: WishlistFormProps) 
                   </FormItem>
                 )}
               />
-               <div className="col-span-2 space-y-2">
-                  <FormLabel>Priority</FormLabel>
-                  <div className="flex items-center gap-2">
-                     <Button type="button" variant="outline" size="sm" onClick={handleAiPrioritize} disabled={isAiLoading}>
-                        {isAiLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Sparkles className="mr-2 h-4 w-4"/>}
-                        Suggest Priority
-                     </Button>
-                     {priorityLevel && (
-                       <TooltipProvider>
-                         <Tooltip>
-                           <TooltipTrigger>
-                              <Badge variant={priorityLevel === 'High' ? 'destructive' : priorityLevel === 'Medium' ? 'default' : 'outline'}>{priorityLevel}</Badge>
-                           </TooltipTrigger>
-                           {aiReason && (
-                             <TooltipContent>
-                               <p className='font-bold mb-1'>AI Reasoning:</p>
-                               <p>{aiReason}</p>
-                             </TooltipContent>
-                           )}
-                         </Tooltip>
-                       </TooltipProvider>
-                     )}
-                  </div>
-               </div>
             </div>
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={handleClose} disabled={isSubmitting}>Cancel</Button>

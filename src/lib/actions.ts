@@ -3,8 +3,6 @@
 import { revalidatePath } from 'next/cache';
 import { collection, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { prioritizeWishlistItem, PrioritizeWishlistItemInput } from '@/ai/flows/ai-powered-prioritization';
-import { generateWishlistItemDescription, GenerateWishlistItemDescriptionInput } from '@/ai/flows/wishlist-description-generator';
 import type { WishlistItem } from '@/lib/types';
 
 export async function addWishlistItemAction(itemData: Omit<WishlistItem, 'id' | 'userId' | 'createdAt'>, userId: string) {
@@ -53,29 +51,4 @@ export async function deleteWishlistItemAction(itemId: string, userId: string) {
   await deleteDoc(docRef);
 
   revalidatePath('/');
-}
-
-export async function getAIPriority(data: PrioritizeWishlistItemInput) {
-    try {
-        const result = await prioritizeWishlistItem(data);
-        return result;
-    } catch (error) {
-        console.error("AI prioritization failed:", error);
-        return {
-            priorityLevel: 'Low',
-            reason: 'AI analysis could not be completed. Defaulting to Low priority.'
-        };
-    }
-}
-
-export async function getAIDescription(data: GenerateWishlistItemDescriptionInput) {
-  try {
-      const result = await generateWishlistItemDescription(data);
-      return result;
-  } catch (error) {
-      console.error("AI description generation failed:", error);
-      return {
-          description: 'AI analysis could not be completed. Please try again.'
-      };
-  }
 }

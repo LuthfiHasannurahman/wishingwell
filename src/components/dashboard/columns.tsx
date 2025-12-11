@@ -1,10 +1,10 @@
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
-import { ArrowUpDown, FileText, Sparkles } from 'lucide-react';
+import { ArrowUpDown, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge as BadgeComponent } from '@/components/ui/badge';
-import { WishlistItem, PriorityLevel, Status } from '@/lib/types';
+import { WishlistItem, Status } from '@/lib/types';
 import { RowActions } from './data-table-row-actions';
 import {
   Tooltip,
@@ -62,38 +62,6 @@ export const getColumns = (onEdit: (item: WishlistItem) => void): ColumnDef<Wish
     accessorKey: 'category',
     header: 'Category',
     cell: ({ row }) => <BadgeComponent variant="outline">{row.getValue('category')}</BadgeComponent>
-  },
-  {
-    accessorKey: 'priorityLevel',
-    header: 'Priority',
-    cell: ({ row }) => {
-      const priority = row.getValue('priorityLevel') as PriorityLevel | null;
-      const reason = row.original.aiReason;
-
-      if (!priority) return <BadgeComponent variant="secondary">N/A</BadgeComponent>;
-
-      const priorityVariant: 'destructive' | 'default' | 'outline' = 
-        priority === 'High' ? 'destructive' : priority === 'Medium' ? 'default' : 'outline';
-
-      return (
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="flex items-center gap-2 cursor-pointer">
-                <BadgeComponent variant={priorityVariant}>{priority}</BadgeComponent>
-                {reason && <Sparkles className="h-4 w-4 text-primary" />}
-              </div>
-            </TooltipTrigger>
-            {reason && (
-              <TooltipContent className="max-w-xs">
-                <p className="font-bold mb-1">AI Recommendation:</p>
-                <p>{reason}</p>
-              </TooltipContent>
-            )}
-          </Tooltip>
-        </TooltipProvider>
-      );
-    }
   },
   {
     accessorKey: 'description',
