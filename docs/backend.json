@@ -1,0 +1,125 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the Wishzen application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User's display name."
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "URL of the user's profile picture.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "WishlistItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WishlistItem",
+      "type": "object",
+      "description": "Represents an item in a user's wishlist.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the wishlist item entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N WishlistItem)"
+        },
+        "itemName": {
+          "type": "string",
+          "description": "Name of the wishlist item."
+        },
+        "estimatedPrice": {
+          "type": "number",
+          "description": "Estimated price of the wishlist item."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the wishlist item (e.g., electronics, books, clothing)."
+        },
+        "priorityLevel": {
+          "type": "string",
+          "description": "Priority level of the wishlist item (e.g., high, medium, low)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the wishlist item."
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the wishlist item (e.g., Wanted, Purchased)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "itemName"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information.  No denormalized authorization fields required.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/wishlistItems/{wishlistItemId}",
+        "definition": {
+          "entityName": "WishlistItem",
+          "schema": {
+            "$ref": "#/backend/entities/WishlistItem"
+          },
+          "description": "Stores wishlist items for each user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who owns the wishlist item."
+            },
+            {
+              "name": "wishlistItemId",
+              "description": "The unique identifier for the wishlist item."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure secure and efficient data management for the Wishzen application, focusing on authorization independence, clarity, and scalability.  The primary entity is the `WishlistItem`, owned by a `User`.  To maintain authorization independence, the `WishlistItem` documents will include a `userId` field, enabling direct rule evaluation without requiring `get()` calls to parent documents. This denormalization is critical for atomic operations and simplified security rules.\n\n*   **Authorization Independence:** The `wishlistItems` subcollection includes the `userId` field (denormalization) to avoid `get()` calls in security rules. Rules can directly check `request.auth.uid == resource.data.userId`.\n*   **QAPs Support:**  The structure uses path-based ownership (`/users/{userId}/wishlistItems/{wishlistItemId}`), which inherently supports secure list operations. Rules can easily enforce that only the authenticated user can list items under their path: `list: if request.auth.uid == userId`.\n*   **Homogeneous Security Posture:** All documents within `/users/{userId}/wishlistItems` share the same security requirements (user-owned data), simplifying rules.\n*   **Invariants:** The structure supports invariants such as ownership (via `userId`) and can easily accommodate timestamp fields if needed in the future (creation/modification timestamps)."
+  }
+}
