@@ -39,7 +39,7 @@ export function RowActions<TData>({ row, onEdit }: RowActionsProps<TData>) {
   const { user } = useAuth();
   const { toast } = useToast();
 
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!user) {
       toast({
         title: "Error",
@@ -51,7 +51,7 @@ export function RowActions<TData>({ row, onEdit }: RowActionsProps<TData>) {
     
     setIsDeleting(true);
     try {
-      await deleteWishlistItemAction(item.id, user.uid);
+      deleteWishlistItemAction(item.id, user.uid);
       toast({
         title: "Success",
         description: "Wishlist item deleted.",

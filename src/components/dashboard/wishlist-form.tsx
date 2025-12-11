@@ -100,7 +100,7 @@ export function WishlistForm({ isOpen, onOpenChange, item }: WishlistFormProps) 
     onOpenChange(false);
   };
 
-  const onSubmit = async (values: WishlistFormValues) => {
+  const onSubmit = (values: WishlistFormValues) => {
     if (!user) {
       toast({ title: 'Error', description: 'You must be logged in.', variant: 'destructive' });
       return;
@@ -110,11 +110,11 @@ export function WishlistForm({ isOpen, onOpenChange, item }: WishlistFormProps) 
     try {
       if (item) {
         // Update existing item
-        await updateWishlistItemAction(item.id, values, user.uid);
+        updateWishlistItemAction(item.id, values, user.uid);
         toast({ title: 'Success', description: 'Wishlist item updated.' });
       } else {
         // Add new item
-        await addWishlistItemAction(values, user.uid);
+        addWishlistItemAction(values, user.uid);
         toast({ title: 'Success', description: 'Wishlist item added.' });
       }
       handleClose();
