@@ -37,7 +37,7 @@ export function Header() {
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6">
       <Link href="/" className="flex items-center gap-2 font-semibold">
         <Icons.logo className="h-7 w-7 text-primary" />
-        <span className="font-headline text-xl font-bold">Wishzen</span>
+        <span className="font-headline text-xl font-bold">wishing well</span>
       </Link>
       <div className="ml-auto flex items-center gap-4">
         {user && (

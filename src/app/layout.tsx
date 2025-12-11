@@ -4,8 +4,8 @@ import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Wishzen',
-  description: 'Your personal wishlist with AI-powered prioritization.',
+  title: 'wishing well',
+  description: 'Your personal wishlist.',
 };
 
 export default function RootLayout({

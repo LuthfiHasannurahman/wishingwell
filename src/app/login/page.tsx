@@ -63,10 +63,10 @@ export default function LoginPage() {
           <Icons.logo className="h-16 w-16" />
         </div>
         <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground">
-          Welcome to Wishzen
+          Welcome to wishing well
         </h1>
         <p className="mt-3 text-lg text-muted-foreground">
-          Your personal wishlist with AI-powered prioritization.
+          Your personal wishlist.
         </p>
         <div className="mt-8">
           <Button
